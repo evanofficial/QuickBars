@@ -79,13 +79,10 @@ fun Context.getBestLaunchIntent(packageName: String): Intent? {
     // 1. Try standard launch intent
     pm.getLaunchIntentForPackage(packageName)?.let { return it }
 
-    // 2. Try leanback (TV-specific) intent
-    Intent(Intent.ACTION_MAIN).apply {
-        addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-        `package` = packageName
-    }.also { leanbackIntent ->
-        if (pm.resolveActivity(leanbackIntent, 0) != null) return leanbackIntent
-    }
+    // 2. Try leanback (TV-specific) intent.
+    // This returns an explicit component. An implicit intent would only start if the app's
+    // leanback filter also declares CATEGORY_DEFAULT, and many TV apps don't.
+    pm.getLeanbackLaunchIntentForPackage(packageName)?.let { return it }
 
     // 3. Try to find *any* launchable activity
     Intent(Intent.ACTION_MAIN).apply {
