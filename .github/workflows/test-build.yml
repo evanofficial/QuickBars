@@ -36,6 +36,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: android-tv
           arch: x86
+          profile: tv_1080p
           disable-animations: false
           script: bash .github/smoke.sh
       - if: always()
