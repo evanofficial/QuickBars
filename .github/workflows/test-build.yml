@@ -1,0 +1,43 @@
+name: Test build
+on:
+  push:
+    branches: [ci/pr34-test-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - run: sh ./gradlew assembleDebug assembleDebugAndroidTest '-PREVENUECAT_API_KEY="dummy_key"'
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: app/build/outputs/apk }
+  tv:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { api: [31, 34] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - run: mkdir old && gh release download pr34-test-build -R evanofficial/QuickBars -D old
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          disable-animations: false
+          script: bash .github/smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.api }}", path: out }
