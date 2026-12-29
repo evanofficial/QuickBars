@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="QB launch test"
+        tools:replace="android:label">
+        <!-- Only the test screen should show up on the home screen -->
+        <activity android:name="dev.trooped.tvquickbars.ui.SplashActivity">
+            <intent-filter tools:node="removeAll" />
+        </activity>
         <activity
             android:name="dev.trooped.tvquickbars.LaunchTestActivity"
             android:exported="true"
-            android:label="QB launch test"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

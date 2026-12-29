@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17, cache: gradle }
-      - run: sh ./gradlew assembleDebug assembleDebugAndroidTest '-PREVENUECAT_API_KEY="dummy_key"'
+      - run: sh ./gradlew --parallel assembleDebug assembleDebugAndroidTest '-PREVENUECAT_API_KEY="dummy_key"'
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: app/build/outputs/apk }
   tv:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { api: [31, 34] }
+      matrix: { api: [31, 34], check: [launch, a11y, tests] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -38,7 +38,7 @@ jobs:
           arch: x86
           profile: tv_1080p
           disable-animations: false
-          script: bash .github/smoke.sh
+          script: bash .github/smoke.sh ${{ matrix.check }}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "out-${{ matrix.api }}", path: out }
+        with: { name: "out-${{ matrix.api }}-${{ matrix.check }}", path: out }
