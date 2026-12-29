@@ -41,7 +41,7 @@ android {
 
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = ".launchtest"
         }
         getByName("release") {
             isMinifyEnabled = true

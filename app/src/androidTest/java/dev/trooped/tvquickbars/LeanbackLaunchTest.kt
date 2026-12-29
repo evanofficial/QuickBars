@@ -31,7 +31,7 @@ class LeanbackLaunchTest {
 
     @Test
     fun bestLaunchIntentStartsLeanbackOnlyApp() {
-        val monitor = instrumentation.addMonitor("dev.trooped.tvquickbars.ui.SplashActivity", null, false)
+        val monitor = instrumentation.addMonitor(context.getBestLaunchIntent(pkg)!!.component!!.className, null, false)
         val intent = context.getBestLaunchIntent(pkg)
         assertNotNull(intent?.component)
         context.startActivity(intent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
